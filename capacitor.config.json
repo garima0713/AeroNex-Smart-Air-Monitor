@@ -1,8 +1,9 @@
+
 {
   "appId": "com.smarthub.airmonitor",
-  "appName": "Smart Air Monitor",
- "webDir": "www",
- "server": {
+  "appName": "AeroNex",
+  "webDir": "www",
+  "server": {
     "cleartext": true
   }
 }

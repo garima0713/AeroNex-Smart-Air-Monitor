@@ -213,94 +213,113 @@
     </section>
 
     <!-- HISTORY -->
-    <section id="history" class="page">
+    
+<!-- HISTORY -->
+<section id="history" class="page">
 
-      <h2>Stored data history</h2>
+  <h2 data-i18n="storedHistory">Stored data history</h2>
 
-      <p class="muted">
-        Read saved records from your Google Sheet through your Apps Script web app.
-      </p>
+  <p class="muted" data-i18n="historyNote">
+    Read saved records from your Google Sheet through your Apps Script web app.
+  </p>
 
-      <div class="panel">
+  <div class="panel">
 
-        <label for="sheetUrl">Google Apps Script Web App URL</label>
+    <label for="sheetUrl" data-i18n="sheetLabel">Google Apps Script Web App URL</label>
 
-        <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
 
-        <button id="saveSheet" class="primary">Save Sheet URL</button>
+    <button id="saveSheet" class="primary" data-i18n="saveSheet">Save Sheet URL</button>
 
-        <div class="row-actions">
-          <button id="refreshHistory">Refresh history</button>
-          <button id="openSheet">Open Google Sheet</button>
-        </div>
+    <div class="row-actions">
+      <button id="refreshHistory" data-i18n="refreshHistory">Refresh history</button>
+      <button id="openSheet" data-i18n="openSheet">Open Google Sheet</button>
+    </div>
 
-        <p id="historyStatus" class="muted">No history loaded yet.</p>
+    <p id="historyStatus" class="muted" data-i18n="noHistory">No history loaded yet.</p>
 
-      </div>
+  </div>
 
-      <!-- DATA RETENTION -->
-      <div class="panel">
+  <!-- DATA RETENTION -->
+  <div class="panel">
 
-        <h3 data-i18n="dataRetention">Data retention & permission</h3>
+    <h3 data-i18n="dataRetention">Data retention & permission</h3>
 
-        <p class="muted">
-          Auto-delete is OFF by default. Nothing will be deleted unless
-          the Google Sheets owner explicitly approves it in Apps Script.
-        </p>
+    <p class="muted" data-i18n="retentionMessage">
+      Auto-delete is OFF by default. Nothing will be deleted unless the Google Sheets owner explicitly approves it in Apps Script.
+    </p>
 
-        <b>Retention period: 2 months</b>
+    <b data-i18n="retentionPeriod">Retention period: 2 months</b>
 
-        <p class="muted">
-          Before enabling cleanup, the script asks for permission.
-          If the answer is NO, data stays untouched. If YES, it asks
-          whether to create a Google Drive backup before every cleanup.
-          If backup is declined or fails, deletion will not run.
-        </p>
+    <p class="muted" data-i18n="deletionMessage">
+      Before enabling cleanup, permission is requested. If permission is denied or backup fails, data will not be deleted.
+    </p>
 
-        <div class="control-row">
-          <span>Automatic deletion</span>
-          <b>OFF until approved</b>
-        </div>
+    <div class="control-row">
+      <span data-i18n="automaticDeletion">Automatic deletion</span>
+      <b data-i18n="offApproved">OFF until approved</b>
+    </div>
 
-        <div class="control-row">
-          <span>Backup before deletion</span>
-          <b>Required</b>
-        </div>
+    <div class="control-row">
+      <span data-i18n="backupDeletion">Backup before deletion</span>
+      <b data-i18n="required">Required</b>
+    </div>
 
-        <p class="muted">
-          Backups are saved in Google Drive. You can restore records
-          from a backup spreadsheet if needed.
-        </p>
+    <p class="muted" data-i18n="backupMessage">
+      Backups are saved in Google Drive. You can restore records from a backup spreadsheet if needed.
+    </p>
 
-      </div>
+  </div>
 
-      <!-- HISTORY TABLE -->
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date / Time</th>
-              <th>PM2.5</th>
-              <th>MQ135</th>
-              <th>Temp</th>
-              <th>Status</th>
-            </tr>
-          </thead>
+  <!-- HISTORY TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="dateTime">Date / Time</th>
+          <th>PM2.5</th>
+          <th>MQ135</th>
+          <th>Temp</th>
+          <th data-i18n="status">Status</th>
+        </tr>
+      </thead>
 
-          <tbody id="historyRows">
-            <tr>
-              <td colspan="5">
-                Connect your Google Sheet to load stored records.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <tbody id="historyRows">
+        <tr>
+          <td colspan="5" data-i18n="connectSheet">
+            Connect your Google Sheet to load stored records.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-    </section>
+</section>
+
 
     <!-- SETTINGS -->
     <section id="settings" class="page">
+
+<div class="panel">
+  <h3 data-i18n="appearanceLanguage">Appearance & Language</h3>
+
+  <label for="languageSelect" data-i18n="language">Language</label>
+  <select id="languageSelect">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+  </select>
+
+  <label for="themeSelect" data-i18n="theme">Theme</label>
+  <select id="themeSelect">
+    <option value="dark">Dark Mode</option>
+    <option value="light">Light Mode</option>
+  </select>
+
+  <p class="muted" data-i18n="prefsNote">
+    Choose your preferred language and display theme.
+  </p>
+</div>
+
 
       <h2>ESP32 connection</h2>
 
@@ -338,30 +357,32 @@
 
   </main>
 
-  <!-- BOTTOM NAVIGATION -->
-  <nav>
+  
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
 
-    <button data-tab="home" class="active">
-      ⌂
-      <small data-i18n="home">Home</small>
-    </button>
+  <button data-tab="home" class="active">
+    <span class="nav-icon">⌂</span>
+    <small data-i18n="home">Home</small>
+  </button>
 
-    <button data-tab="control">
-      ◉
-      <small data-i18n="control">Control</small>
-    </button>
+  <button data-tab="control">
+    <span class="nav-icon">🎛</span>
+    <small data-i18n="control">Control</small>
+  </button>
 
-    <button data-tab="history">
-      ▤
-      <small data-i18n="history">History</small>
-    </button>
+  <button data-tab="history">
+    <span class="nav-icon">📊</span>
+    <small data-i18n="history">History</small>
+  </button>
 
-    <button data-tab="settings">
-      ⚙
-      <small data-i18n="settings">Settings</small>
-    </button>
+  <button data-tab="settings">
+    <span class="nav-icon">⚙</span>
+    <small data-i18n="settings">Settings</small>
+  </button>
 
-  </nav>
+</nav>
+
 
 </div>
 
