@@ -1,0 +1,410 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+  <title>AeroNex – Smart Air Pollution Monitoring System</title>
+
+  <meta name="description" content="AeroNex Smart Air Pollution Monitoring and Alert System">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="background-color" content="#0b1220">
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AeroNex">
+
+  <link rel="stylesheet" href="./style.css">
+
+  <style>
+    /* HEADER LOGO */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 13px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,220,220,0.35);
+      box-shadow: 0 0 12px rgba(0,220,220,0.15);
+    }
+
+    .brand h1 {
+      margin-top: 5px;
+    }
+
+    /* SPLASH SCREEN */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050c1d;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .splash-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-screen {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- AERONEX SPLASH SCREEN -->
+<div id="splashScreen" class="splash-screen">
+  <img src="./splash-screen.png" alt="AeroNex Smart Air Pollution Monitoring System">
+</div>
+
+<div class="app-shell">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <img src="./icon-192.png" class="brand-logo" alt="AeroNex Logo">
+      <div>
+        <small data-i18n="brandSub">SMART ENVIRONMENT</small>
+        <h1 data-i18n="appName">AeroNex</h1>
+      </div>
+    </div>
+
+    <span id="connection" class="pill offline">● Disconnected</span>
+  </header>
+
+  <main>
+
+    <!-- HOME -->
+    <section id="home" class="page active">
+
+      <div class="hero">
+        <div>
+          <small data-i18n="overallQuality">OVERALL AIR QUALITY</small>
+          <h2 id="overall">--</h2>
+          <p id="overallHint">Connect your ESP32 to see live readings</p>
+        </div>
+
+        <div class="aqi-ring">
+          <span id="aqi">--</span>
+          <small data-i18n="status">STATUS</small>
+        </div>
+      </div>
+
+      <!-- ENVIRONMENT -->
+      <div class="section-head">
+        <h3 data-i18n="environment">Environment</h3>
+        <span>BME280</span>
+      </div>
+
+      <div class="grid three">
+        <article class="metric">
+          <small>Temperature</small>
+          <b id="temp">-- °C</b>
+        </article>
+
+        <article class="metric">
+          <small>Humidity</small>
+          <b id="humidity">-- %</b>
+        </article>
+
+        <article class="metric">
+          <small>Pressure</small>
+          <b id="pressure">-- hPa</b>
+        </article>
+      </div>
+
+      <!-- POLLUTION SENSORS -->
+      <div class="section-head">
+        <h3 data-i18n="pollutionIndicators">Pollution indicators</h3>
+        <span data-i18n="eightModules">8 sensor modules</span>
+      </div>
+
+      <div id="sensorGrid" class="sensor-grid"></div>
+
+      <!-- LED INDICATORS -->
+      <div class="section-head">
+        <h3 data-i18n="ledIndicators">LED indicators</h3>
+        <span data-i18n="autoManual">Automatic / Manual</span>
+      </div>
+
+      <div class="led-row">
+        <div><i class="led green"></i>Green · Normal</div>
+        <div><i class="led yellow"></i>Yellow · Moderate</div>
+        <div><i class="led red"></i>Red · High</div>
+      </div>
+
+    </section>
+
+    <!-- CONTROL -->
+    <section id="control" class="page">
+
+      <h2>Device control</h2>
+
+      <div class="panel">
+        <p class="muted">Select how the ESP32 controls the status LEDs.</p>
+
+        <div class="seg">
+          <button id="autoBtn" class="selected" data-i18n="automatic">Automatic</button>
+          <button id="manualBtn" data-i18n="manual">Manual</button>
+        </div>
+
+        <div class="control-row">
+          <span><i class="led green"></i> Green LED</span>
+          <button class="switch" data-device="greenLed">OFF</button>
+        </div>
+
+        <div class="control-row">
+          <span><i class="led yellow"></i> Yellow LED</span>
+          <button class="switch" data-device="yellowLed">OFF</button>
+        </div>
+
+        <div class="control-row">
+          <span><i class="led red"></i> Red LED</span>
+          <button class="switch" data-device="redLed">OFF</button>
+        </div>
+
+        <div class="control-row">
+          <span>🔔 Buzzer</span>
+          <button class="switch" data-device="buzzer">OFF</button>
+        </div>
+      </div>
+
+      <!-- LCD PAGE -->
+      <div class="panel">
+        <h3 data-i18n="lcdPage">LCD display page</h3>
+
+        <div class="page-buttons">
+          <button data-page="0" data-i18n="overview">Overview</button>
+          <button data-page="1" data-i18n="gases">Gases</button>
+          <button data-page="2" data-i18n="dust">Dust</button>
+          <button data-page="3" data-i18n="environment">Environment</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="page">
+
+      <h2>Stored data history</h2>
+
+      <p class="muted">
+        Read saved records from your Google Sheet through your Apps Script web app.
+      </p>
+
+      <div class="panel">
+
+        <label for="sheetUrl">Google Apps Script Web App URL</label>
+
+        <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+
+        <button id="saveSheet" class="primary">Save Sheet URL</button>
+
+        <div class="row-actions">
+          <button id="refreshHistory">Refresh history</button>
+          <button id="openSheet">Open Google Sheet</button>
+        </div>
+
+        <p id="historyStatus" class="muted">No history loaded yet.</p>
+
+      </div>
+
+      <!-- DATA RETENTION -->
+      <div class="panel">
+
+        <h3 data-i18n="dataRetention">Data retention & permission</h3>
+
+        <p class="muted">
+          Auto-delete is OFF by default. Nothing will be deleted unless
+          the Google Sheets owner explicitly approves it in Apps Script.
+        </p>
+
+        <b>Retention period: 2 months</b>
+
+        <p class="muted">
+          Before enabling cleanup, the script asks for permission.
+          If the answer is NO, data stays untouched. If YES, it asks
+          whether to create a Google Drive backup before every cleanup.
+          If backup is declined or fails, deletion will not run.
+        </p>
+
+        <div class="control-row">
+          <span>Automatic deletion</span>
+          <b>OFF until approved</b>
+        </div>
+
+        <div class="control-row">
+          <span>Backup before deletion</span>
+          <b>Required</b>
+        </div>
+
+        <p class="muted">
+          Backups are saved in Google Drive. You can restore records
+          from a backup spreadsheet if needed.
+        </p>
+
+      </div>
+
+      <!-- HISTORY TABLE -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date / Time</th>
+              <th>PM2.5</th>
+              <th>MQ135</th>
+              <th>Temp</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody id="historyRows">
+            <tr>
+              <td colspan="5">
+                Connect your Google Sheet to load stored records.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="page">
+
+      <h2>ESP32 connection</h2>
+
+      <div class="panel">
+
+        <label for="espIp">ESP32 IP address</label>
+
+        <input id="espIp" placeholder="e.g. 192.168.1.100">
+
+        <button id="connectBtn" class="primary">Connect device</button>
+
+        <p class="muted">
+          Phone and ESP32 should be on the same Wi-Fi network,
+          or connected to the ESP32 hotspot.
+        </p>
+
+        <p id="connectStatus" class="muted">Not connected.</p>
+
+      </div>
+
+      <div class="panel">
+
+        <h3>Sensor modules</h3>
+
+        <p>
+          MQ-2 · MQ-4 · MQ-7 · MQ-135 · MQ-131 · NO₂ ·
+          Waveshare Dust (PM1.0 / PM2.5 / PM10) · BME280
+        </p>
+
+        <p class="muted">No ultrasonic sensor is included.</p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav>
+
+    <button data-tab="home" class="active">
+      ⌂
+      <small data-i18n="home">Home</small>
+    </button>
+
+    <button data-tab="control">
+      ◉
+      <small data-i18n="control">Control</small>
+    </button>
+
+    <button data-tab="history">
+      ▤
+      <small data-i18n="history">History</small>
+    </button>
+
+    <button data-tab="settings">
+      ⚙
+      <small data-i18n="settings">Settings</small>
+    </button>
+
+  </nav>
+
+</div>
+
+<!-- SENSOR DETAILS -->
+<div id="detail" class="modal">
+
+  <div class="modal-card">
+    <button id="closeDetail" class="close">×</button>
+    <h3 id="detailTitle">Sensor details</h3>
+    <div id="detailBody"></div>
+  </div>
+
+</div>
+
+<!-- APP JAVASCRIPT -->
+<script src="./app.js"></script>
+
+<!-- SPLASH SCREEN TIMER -->
+<script>
+window.addEventListener("load", () => {
+  const splash = document.getElementById("splashScreen");
+
+  setTimeout(() => {
+    splash.classList.add("hide");
+
+    setTimeout(() => {
+      splash.remove();
+    }, 650);
+
+  }, 2200);
+});
+</script>
+
+<!-- PWA SERVICE WORKER -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("AeroNex PWA ready"))
+      .catch(error => console.error("PWA registration failed:", error));
+  });
+}
+</script>
+
+</body>
+</html>
